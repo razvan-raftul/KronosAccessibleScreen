@@ -391,9 +391,12 @@ class Cadru(wx.Frame):
                 k and k.inchide()
                 return
             if er:
-                if not tacut:
+                if 'parola' in er or 'numele' in er:        # date greșite: nu are rost să mai încerc
                     s.vreau = False
                     s.spune(er)
+                elif not tacut:                             # poate Kronos-ul nu e pornit încă: încerc mai departe, în tăcere
+                    s.incercat = time.time()
+                    s.spune(er + ' Încerc mai departe.')
                 return
             s.k, s.nr, s.vad, s.img, s.actiune, s.asteapta = k, 0, None, None, 0.0, False
             s.spune('Legat de Kronos')

@@ -58,12 +58,16 @@ class Kronos:
     def video(s):
         while True:
             c, _ = s.a.accept()
+            threading.Thread(target=s.un_ecran, args=(c,), daemon=True).start()
+
+    def un_ecran(s, c):
+        if True:
             h = c.recv(9)
             u = c.recv(h[7] + h[8])
             if u != b'kronosparola':
                 c.sendall(b'KSCR\1')
                 c.close()
-                continue
+                return
             c.sendall(b'KSCR\0' + struct.pack('<HHBBBB', 800, 600, 0, 8, 1, 0) + s.pal.tobytes())
             v = None
             try:
@@ -142,7 +146,7 @@ def main(exe):
         # a doua pornire: se leagă singură, cu parola păstrată
         p = subprocess.Popen([exe, '--fara-actualizare'], env=dict(os.environ, APPDATA=d))
         w = Application(backend='win32').connect(process=p.pid, timeout=40).window(title='Kronos Accessible Screen')
-        w.wait('visible', 40); time.sleep(5)
+        w.wait('visible', 40); time.sleep(7)
         l = [x for x in w.descendants(class_name='ListBox') if x.is_visible()][0]
         print('a doua oară:', l.item_texts()[:2]); assert l.item_texts()[0].startswith('PROGRAM')
         print('PROBA OK')
