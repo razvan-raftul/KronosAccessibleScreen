@@ -136,6 +136,11 @@ def main(exe):
         TT('{ENTER}', 3); ImageGrab.grab().save('proba.png'); print('atins:', sb(), l.item_texts()[0]); assert sb().startswith('PROGRAM P7:KARMA')
         TT('{F3}', 3); print('F3:', sb()); assert sb().startswith('PROGRAM P0:Play')
         TT('^p', 1.5); TT('{DOWN}{DOWN}{ENTER}', 3); print('Ctrl+P:', sb()); assert sb().startswith('PROGRAM P7:KARMA')
+        TT('^3', 1); a = [x for x in w.descendants(class_name='ListBox') if x.is_visible()][0]; print('ajutor:', a.item_texts())
+        t = lambda: [x for x in w.descendants(class_name='Edit') if x.is_visible()][-1].window_text()
+        TT('{HOME}'); assert t().startswith('Aplicația îți citește'), t()[:60]
+        TT('{END}'); print(t()); assert 'Control 4: Setări.' in t() and a.item_texts()[-1] == 'Comenzi rapide'
+        TT('^1', 1)
         TT('7', 3.5); TT('{ESC}', 3); print(K.log); assert 'BTN 18' in K.log and 'BTN 8' in K.log
         s = json.load(open(os.path.join(ap, 'setari.json'), encoding='utf-8'))
         assert s['parola'] and 'parola' not in s['parola'], 'parola nu e criptată'

@@ -9,6 +9,7 @@ Stare: probat numai pe un Kronos simulat, cu ecrane din manualul Korg. Încă ne
 
 Fișiere:
 - main.py: fereastra și tastele
+- ajutor.py: fila Ajutor, pe secțiuni; se schimbă odată cu funcțiile
 - legatura.py: legătura prin rețea, scrisă după documentația api.md a programului din Kronos
 - citire.py: recunoaște literele după pixeli
 - ecran.py: așază textele pe rânduri, găsește filele, bifele și butoanele

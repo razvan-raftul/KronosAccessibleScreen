@@ -4,6 +4,7 @@ import numpy as np
 import wx
 import actualizare, legatura
 from citire import AICI
+from ajutor import Ajutor
 from ecran import Ecran, fereastra
 
 TITLU = 'Kronos Accessible Screen'
@@ -18,15 +19,6 @@ PANOU = [('EXIT', 'Exit'), ('ENTER', 'Enter'), ('INC', 'Valoare plus'), ('DEC', 
 for _k in range(7):
     legatura.BUTOANE['I%d' % _k], legatura.BUTOANE['U%d' % _k] = 24 + _k, 31 + _k
 PANOU += [('I%d' % k, 'Banca INT ' + 'ABCDEFG'[k]) for k in range(7)] + [('U%d' % k, 'Banca USER ' + 'ABCDEFG'[k]) for k in range(7)]
-AJUTOR = '''Sus și jos: rândurile de pe ecran. Stânga și dreapta: lucrurile din rând.
-Enter: atinge lucrul acela pe ecranul Kronos-ului.
-Plus și minus: schimbă valoarea aleasă. Cifrele: tastele cu numere ale Kronos-ului. Control Enter: butonul Enter. Escape: butonul Exit.
-F1 până la F7: Set List, Combi, Program, Sequencer, Sampling, Global, Disk.
-Control P: alegi o filă din pagină. Control M: meniul paginii.
-Control T: spune pagina. Control R: spune ce e ales. Control F: caută un cuvânt pe ecran.
-F9: când s-a deschis o fereastră mică, trece între ea și tot ecranul.
-Control L: leagă sau dezleagă.
-Pe Kronos, în Global, Basic, câmpul Text Anti-aliasing trebuie să fie pe Off, altfel scrisul nu se poate citi.'''
 
 
 def noteaza_eroarea(t=None):
@@ -244,6 +236,8 @@ class Cadru(wx.Frame):
         s.p = PaginaEcran(s.nb, s)
         s.nb.AddPage(s.p, 'Ecran')
         s.nb.AddPage(s._butoane(), 'Butoane')
+        s.ajutor = Ajutor(s.nb, s)
+        s.nb.AddPage(s.ajutor, 'Ajutor')
         s.nb.AddPage(s._setari(), 'Setări')
         s._meniu()
         s.Bind(wx.EVT_CLOSE, s.inchide)
@@ -256,7 +250,7 @@ class Cadru(wx.Frame):
             s.leaga()
             s.p.l.SetFocus()
         else:
-            s.nb.SetSelection(2)
+            s.nb.SetSelection(3)
             s.c_nume.SetFocus()
             s.scrie('Scrie numele și parola de rețea din Kronos, apoi apasă Leagă.')
         actualizare.porneste(s, s.Close)
@@ -292,10 +286,6 @@ class Cadru(wx.Frame):
         s.b_leaga = wx.Button(p, label='Leagă')
         s.b_leaga.Bind(wx.EVT_BUTTON, lambda e: s.salveaza_si_leaga())
         b.Add(s.b_leaga, 0, wx.ALL, 6)
-        b.Add(wx.StaticText(p, label='Tastele:'), 0, wx.LEFT, 6)
-        a = wx.TextCtrl(p, value=AJUTOR, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        a.SetName('Tastele')
-        b.Add(a, 1, wx.EXPAND | wx.ALL, 6)
         p.SetSizer(b)
         return p
 
@@ -320,14 +310,14 @@ class Cadru(wx.Frame):
             pune(m, '%s\t%s' % (n, t), lambda c=c: s.apasa(c))
         mb.Append(m, 'Mod')
         f = wx.Menu()
-        for i, n in enumerate(('Ecran', 'Butoane', 'Setări')):
+        for i, n in enumerate(('Ecran', 'Butoane', 'Ajutor', 'Setări')):
             pune(f, '%s\tCtrl+%d' % (n, i + 1), lambda i=i: s.fila(i))
         mb.Append(f, 'File')
         s.SetMenuBar(mb)
 
     def fila(s, i):
         s.nb.SetSelection(i)
-        (s.p.l, s.l_but, s.c_nume)[i].SetFocus()
+        (s.p.l, s.l_but, s.ajutor.l, s.c_nume)[i].SetFocus()
 
     def scrie(s, t):
         s.SetStatusText(t)
